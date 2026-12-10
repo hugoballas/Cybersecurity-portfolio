@@ -64,3 +64,45 @@
 * tcpdump -i any tcp port 22 (listens on all interfaces and captures tcp packets to or from port 22, i.e, SSH traffic)
 * tcpdump -i wlo1 port 123 (listens on the wifi network card and filters udp traffic to port 123 - Network Time Protocol, NTP)
 * tcpdump -i eth0 host example.com and tcp port 443 -w hhtps.pcap (listens on eth0, wired ethernet interface and filter traffic exchanged with example.com that uses tcp and port 443)
+
+
+## Advanced Filtering
+* greater LENGTH (filters packets that have a length greater than or equal to the specified length)
+* less LENGTH (filters packets that have a lrngth less or equal to the speficied length)
+
+#### commands
+* tcpdump -r traffic.pcap -n greater 15000 (print only packets that are 15000 bytes or longer)
+* tcpdump -r traffic.pcap -n less 60 (print only packets that are 60 bytes or less)
+
+### Binary Operations
+* & (and) - takes two bits and returns - unless both inputs are 1)
+* | (or) - takes two bits and returns 1 unless both inputs are 0)
+* ! (not) - takes one bit and inverts it; an input of 1 gives 0, and an input of 0 gives 1)
+
+### Header bytes
+* proto[expr:size]
+     * proto: refers to the protocol
+     * expr: indicates the byte offset, where 0 refers to the first byte
+     * size: indicates the number of bytes that interest us, which can be one, two or four
+#### examples
+* ether[0] & 1 != 0 (takes the first byte in the ethernet header and the decimal number 1 and applies the &. it will return true if the result is not equal to the number 0. the purpose of this filter is to show packets sent to a multicast address. A multicast ethernet address is a particular address that identifies a group of devices intended to receive the same data)
+* ip[0] & 0xf != 5 (takes the first byte in the IP header and compares it with the hexadecimal number F. it will return true if the result is not equal to the decimal number 5. the purpose of this filter is to catch all IP packets with options)
+
+#### TCP flags fields (tcp[tcpflags])
+* tcp-syn (TCP SYN, synchronize)
+* tcp-ack (acknowledge)
+* tcp-fin (finish)
+* tcp-rst (reset)
+* tcp-push
+
+#### examples
+* tcpdump "tcp[tcpflags] == tcp-syn" (to capture TCP packets with only the SYN flag set, while all the other flags are unset)
+* tcpdump "tcp[tcpflags] & tcp-syn != 0" (to capture TCP packets with at least the SYN flag set)
+* tcpdump "tcp[tcpflags] & (tcp-syn|tcp-ack) != 0" (to capture TCP packets with at least the SYN or ACK flags set)
+
+## Displaying packets
+* -q (quick output, print brief packet information)
+* -e (print the link-level header)
+* -A (show packet data in ASCII)
+* -xx (show packet data in hexadecimal format, referred to as hex)
+* -X (show packet headers and data in hex and ASCII)
