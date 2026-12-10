@@ -35,3 +35,32 @@
 * -vv (will produce more verbose output)
 * -vvv (will provide even more verbosity)
 
+
+## Filtering Expressions
+
+### Filtering by host
+* host IP/host HOSTNAME (limit the captured packets to specific host)
+* sudo tcpdump host example.com -w http.pcap (capture all the packets exchanged with example.com and save them to http.pcap)
+* src host IP/src host HOSTNAME (limit packets to those from a particular source IP or hostname)
+* dst host IP/dst host HOSTNAME (limit packets to those sent to a specific destination)
+
+### Filtering by port
+* sudo tcpdump -i ens5 port 53 -n (limit the captured packets to those on port 53, DNS traffic)
+* sudo tcpdump src port 53 (limit the packets to those from a particular source port number)
+* sudo tcpdump dst port 53 (limit the packets to those to a particular destination port number)
+
+### Filtering by protocol
+* sudo tcpdump -i ens5 icmp -n (protocol filtered is icmp. other protocols: ipmip6,udp,tcp)
+* sudo tcpdump -r traffic.pcap -n arp (shows only ARP requests and replies)
+* tcpdump PROTOCOL (filters packets by protocol - ip, ip6, icmp)
+
+### Logical operators
+* 3 logical operators: and, or, not
+      * and: captures packets where both conditions are true (tcpdump host 1.1.1.1 and tcp - captures tcp traffic with host 1.1.1.1)
+      * or: captures packets when either one of the conditions is true (tcpdump udp or icmp - captures UDP or ICMP traffic)
+      * not: captures packets when the condition is not true (tcpdump not tcp - captures all packets except TCP segments; expect to find UDP, ICMP and ARP)
+
+#### examples
+* tcpdump -i any tcp port 22 (listens on all interfaces and captures tcp packets to or from port 22, i.e, SSH traffic)
+* tcpdump -i wlo1 port 123 (listens on the wifi network card and filters udp traffic to port 123 - Network Time Protocol, NTP)
+* tcpdump -i eth0 host example.com and tcp port 443 -w hhtps.pcap (listens on eth0, wired ethernet interface and filter traffic exchanged with example.com that uses tcp and port 443)
